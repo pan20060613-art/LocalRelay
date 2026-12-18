@@ -10,11 +10,14 @@ const write = process.argv.length === 3 && process.argv[2] === '--write';
 assert.ok(write || process.argv.length === 2, 'Usage: node tests/repository.cjs [--write]');
 const version = '0.1.0-alpha';
 const manifest = 'SHA256SUMS.txt';
+const logo = 'assets/logo.png';
+const cover = 'assets/cover.jpg';
 const allowed = [
   '.gitattributes', '.gitignore', '.github/ISSUE_TEMPLATE/bug.yml',
   '.github/pull_request_template.md', '.github/workflows/verify.yml',
   'README.md', 'README.en.md', 'CHANGELOG.md', 'CONTRIBUTING.md',
   'PRIVACY.md', 'SECURITY.md', 'LICENSE',
+  logo, cover,
   'docs/DEVICE-TEST.md', 'docs/DEVICE-TEST.zh-CN.md',
   'docs/INSTALL.md', 'docs/INSTALL.zh-CN.md', 'docs/INSTALL.zh-CN.html',
   'docs/REVIEW.md', 'docs/THREAT-MODEL.md',
@@ -50,13 +53,28 @@ const suspect = [
 ];
 for (const name of allowed) {
   const bytes = read(name);
+  sums += hash(bytes) + '  ' + name + '\n';
+  if (name === logo || name === cover) {
+    // Check the two binary assets without decoding or normalizing their bytes.
+    if (name === logo) {
+      assert.ok(bytes.length > 45 && bytes.subarray(0,16).toString('hex') === '89504e470d0a1a0a0000000d49484452'
+        && bytes.readUInt32BE(16) && bytes.readUInt32BE(20) && bytes.includes('IDAT')
+        && bytes.subarray(-12).toString('hex') === '0000000049454e44ae426082', 'Expected a PNG logo');
+    } else {
+      assert.ok(bytes.length < 1000000, 'Social preview must be under 1 MB');
+      assert.ok(bytes.subarray(0,3).toString('hex') === 'ffd8ff' && bytes.includes(Buffer.from('ffda','hex'))
+        && bytes.subarray(-2).toString('hex') === 'ffd9', 'Expected a JPEG cover');
+    }
+    const raw = bytes.toString('latin1');
+    assert.ok(!suspect.some(re => re.test(raw)), 'Check possible credential or local path in ' + name);
+    continue;
+  }
   const str = bytes.toString('utf8');
   assert.ok(bytes.equals(Buffer.from(str)) && str.endsWith('\n') && !/[\u0000\r\ufeff]/.test(str),
     'Expected UTF-8 text and LF in ' + name);
   assert.ok(!suspect.some(re => re.test(str)), 'Check possible credential or local path in ' + name);
   assert.ok(!str.includes('Siri' + 'Local') && !str.includes('Siri Local' + ' Text'), 'Old name in ' + name);
   data.set(name, str);
-  sums += hash(bytes) + '  ' + name + '\n';
 }
 
 const get = name => data.get(name);
@@ -76,6 +94,12 @@ assert.ok(get(mod).includes('#!arguments = Provider:"check",Key:""'));
 assert.ok(get(mod).includes('script-path=LocalRelay.js,'));
 assert.ok(get('LICENSE').includes('Copyright (c) 2026 baby (Yu9191)'));
 assert.ok(get('.gitattributes').includes('*.sgmodule text eol=lf'));
+for (const ext of ['png', 'jpg']) {
+  assert.ok(get('.gitattributes').split('\n').includes('*.' + ext + ' binary'));
+}
+for (const name of ['README.md', 'README.en.md']) {
+  assert.match(get(name), /!\[[^\]\n]+\]\(assets\/cover\.jpg\)/, 'Missing local cover image in ' + name);
+}
 for (const name of ['README.md', 'README.en.md', 'docs/INSTALL.zh-CN.md', 'docs/INSTALL.md',
   'docs/INSTALL.zh-CN.html', 'docs/DEVICE-TEST.zh-CN.md', 'docs/DEVICE-TEST.md']) {
   assert.ok(get(name).includes('LocalRelay 自检通过，未调用模型。'), 'Check message missing in ' + name);
@@ -101,6 +125,7 @@ for (const [name, str] of data) {
     assert.ok(names.has(target), 'Broken reference in ' + name + ' to ' + target);
     if (fragment) {
       const doc = get(target);
+      assert.ok(doc, 'Anchor requires a text file in ' + name + ' to ' + target);
       const headings = [...doc.matchAll(/^#+ (.+)$/gm)]
         .map(m => m[1].toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/ /g, '-'));
       assert.ok(doc.includes('id="' + fragment + '"') || headings.includes(fragment),

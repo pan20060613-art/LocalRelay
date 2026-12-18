@@ -1,39 +1,52 @@
-# LocalRelay
+![LocalRelay · GPT and Gemini for Siri and Writing Tools](assets/cover.jpg)
 
-[简体中文](README.md) · [Installation and removal](docs/INSTALL.md) · [Device checklist](docs/DEVICE-TEST.md) · [Review notes](docs/REVIEW.md)
+[**Download v0.1.0-alpha**](https://github.com/pan20060613-art/LocalRelay/releases/tag/v0.1.0-alpha) · [Install and remove](docs/INSTALL.md) · [Device checklist](docs/DEVICE-TEST.md) · [简体中文](README.md)
 
-A local Surge script for a personal iPhone. It handles one text question sent through Siri’s Qwen extension or the first Compose request from Writing Tools. Check interception locally before choosing whether to send text to OpenAI or Gemini with your own API key.
+**LocalRelay** lets you choose GPT or Gemini for one Siri question or a first draft in Apple Writing Tools. The module runs in Surge on your iPhone. It handles selected text requests to the Qwen extension and uses your own key for the model API.
 
-**0.1.0-alpha · Experimental prerelease · Device validation pending**
+**Experimental prerelease · Device validation pending**　[Offline tests](https://github.com/pan20060613-art/LocalRelay/actions/workflows/verify.yml) passed. Device routing, display, model access and billing remain unverified.
 
-Targets iPhone, iOS 27.3.x, Surge iOS 6.1+ and a configured Qwen extension. Offline simulations passed. Device routing, display, provider access and billing remain unverified.
+Targets iPhone, iOS 27.3.x, Surge iOS 6.1+ and a configured Qwen extension.
 
-> **Start with `Provider=check` and an empty `Key`.** Device use requires system-wide trust in a locally generated CA. Surge saves module parameters and can display the key again. If you cannot accept these risks, stick to offline tests. Keep credentials out of source files, repositories and reports.
+> [!IMPORTANT]
+> **Start with `Provider=check` and an empty `Key`.** Device testing requires system-wide trust in a locally generated root certificate. Surge saves module settings and can display the key again. If you cannot accept these risks, stick to offline tests on your computer.
 
-## Getting started
+## What can I use it for?
 
-1. Review the [file manifest](SHA256SUMS.txt) and [verification notes](docs/REVIEW.md). Run these commands in a complete, trusted source tree with Node.js 22 or 24. No npm install, phone, certificate or key is required.
-
-   ```sh
-   node tests/repository.cjs
-   node tests/verify.cjs
-   ```
-
-2. Follow the [setup guide](docs/INSTALL.md) to prepare a separate local profile. Put only [LocalRelay.sgmodule](Surge/LocalRelay.sgmodule) and [LocalRelay.js](Surge/LocalRelay.js) beside that profile. Use Rule-Based mode and disable capture, sharing and sync.
-3. Verify the domain rejection rule with MITM off. Verify the dedicated CA and effective scope before enabling decryption. Use a synthetic prompt. Expect **LocalRelay 自检通过，未调用模型。** If you get a real answer, stop prompting, disable the system Qwen extension first and follow the removal steps.
-4. Record the [device checks](docs/DEVICE-TEST.md). Consider live tests only after A1, A2, A3 and A6 pass and eligibility and spending controls are confirmed. Compose also requires A5. Use one restricted, revocable key at a time.
-
-## Modes
-
-| `Provider` | Script behavior | Key |
+| Entry point | Supported request | Limits |
 | --- | --- | --- |
-| `check` (default) | Return a fixed local message for accepted inputs | Empty |
+| Siri | One text question in a new conversation | No saved history, follow-ups or cross-app actions |
+| Writing Tools | A first draft in Compose | No follow-up revisions, proofreading or summaries |
+| Local check | A fixed message for accepted requests | No model call from the script. Speech processing and sign-in may still use the network. |
+
+The Apple Intelligence system model stays in place. LocalRelay cannot run tools or process photos and files. Each request accepts one text message of up to 4,000 UTF-16 code units. The output budget is 1,024 tokens.
+
+## Try the first check without an API key
+
+1. Read the [setup guide](docs/INSTALL.md). Create a separate local profile, select Rule-Based mode and disable capture, sharing and sync. Place only [LocalRelay.sgmodule](Surge/LocalRelay.sgmodule) and [LocalRelay.js](Surge/LocalRelay.js) beside the active profile.
+2. Keep the key empty. Verify the domain rejection rule with MITM off. Check the dedicated certificate, decryption scope and allowed sources as described in the guide. Enable MITM, start a new Siri conversation and explicitly select the Qwen extension.
+3. Use a synthetic prompt such as “Ask Qwen to list three kinds of trees.” Expect this exact message.
+
+   **LocalRelay 自检通过，未调用模型。**
+
+   It means the local check passed without a model call. If Siri lists trees or you cannot confirm the route, stop prompting, disable the system Qwen extension first and follow the removal guide.
+
+The message only confirms that the script answered that particular request locally. Record the [device checks](docs/DEVICE-TEST.md). Consider live tests only after A1, A2, A3 and A6 pass. Compose also requires A5.
+
+## Choose a model
+
+| `Provider` | Script behavior | `Key` |
+| --- | --- | --- |
+| `check` (default) | Return a local test message | Leave empty |
 | `openai` | Call `gpt-6-luna` through the OpenAI Responses API | Dedicated project key |
 | `gemini` | Call `gemini-3.5-flash-lite` through the Gemini API | Dedicated Gemini API key |
 
-Live mode sends the accepted text to the selected provider and can incur charges. Verify API credits separately from chat subscriptions. Check [OpenAI regions](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories), [Gemini regions](https://aistudio.google.com/docs/available-regions) and [Gemini terms](https://aistudio.google.com/docs/terms) for your location and use case.
+**Live mode sends the accepted text to the selected provider and can incur charges.** Plain text can contain sensitive information. Use one restricted, revocable key at a time. Verify API credits, model access and spending limits first. Keep credentials out of source files, repositories and reports.
 
-## Request path
+Your phone’s market of purchase and chat subscriptions do not establish API eligibility. Check [OpenAI regions](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories), [Gemini regions](https://aistudio.google.com/docs/available-regions) and [Gemini terms](https://aistudio.google.com/docs/terms) for your location, account and use case. Skip live testing if you are ineligible.
+
+<details>
+<summary><strong>Request flow and scope of interception</strong></summary>
 
 ```mermaid
 flowchart TD
@@ -50,14 +63,28 @@ flowchart TD
     R -->|"No"| F
 ```
 
-The diagram covers traffic handled by the active profile. Each script run makes at most one model request. Speech processing, sign-in, system retries and other connections are outside its control. Stopping Surge, changing modes or switching hosts can defeat interception.
+Each script run makes at most one model request. Recognized follow-ups, attachments and unknown structures are rejected. System retries and other connections are outside the script’s control. Stopping Surge, switching modes or a change in the target host can defeat interception.
 
-Input is capped at 4,000 UTF-16 code units. The output budget is 1,024 tokens. Recognized follow-ups, attachments and unknown request structures are rejected. No cross-app privileges, image handling, tool execution, saved conversations or system model replacement. Sensitive text can still reach the provider.
+</details>
 
-## Resources and credits
+<details>
+<summary><strong>Verify offline on your computer</strong></summary>
 
-- [Privacy](PRIVACY.md) · [Threat model](docs/THREAT-MODEL.md) · [Private security reports](SECURITY.md)
-- [Changelog](CHANGELOG.md) · [Contributing and testing](CONTRIBUTING.md) · [MIT license](LICENSE)
-- Adapted from [SirilLM/siri-llm at 0fd6af2](https://github.com/SirilLM/siri-llm/tree/0fd6af2cae7eabab5ed1506601be446c8afde7b0). Retains parts of the speech-prefix cleanup, identifier generation and event framing with the original copyright notice. Removes remote scripts, the management panel, third-party relays, media handling and stored sessions.
+Review the [file manifest](SHA256SUMS.txt) and [verification notes](docs/REVIEW.md). Run the following commands in a complete, trusted source tree using Node.js 22 or 24. No dependencies, phone or API key required.
+
+```sh
+node tests/repository.cjs
+node tests/verify.cjs
+```
+
+</details>
+
+## Security and credits
+
+[Privacy](PRIVACY.md) · [Threat model](docs/THREAT-MODEL.md) · [Private vulnerability reporting](SECURITY.md) · [Review notes](docs/REVIEW.md)
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Project icon](assets/logo.png) · [MIT license](LICENSE)
+
+Adapted from [SirilLM/siri-llm at 0fd6af2](https://github.com/SirilLM/siri-llm/tree/0fd6af2cae7eabab5ed1506601be446c8afde7b0). Retains parts of the speech-prefix cleanup, identifier generation and event framing with the original copyright notice. Removes remote scripts, the management panel, third-party relays, media handling and stored sessions.
 
 LocalRelay is an independent community project with no official affiliation with Apple, Alibaba, Surge, OpenAI or Google.
