@@ -1,0 +1,17 @@
+#!name = LocalRelay
+#!system = ios
+#!desc = Experimental. iPhone 27.3 | Single-turn text and Compose. Start with check and an empty Key. Requires MITM and Rule-Based mode.
+#!version = 0.1.0-alpha
+#!arguments = Provider:"check",Key:""
+#!arguments-desc = Provider: check / openai / gemini\nKey: leave empty for check. Use a separate limited key only. Values are saved by Surge.
+
+[Rule]
+DOMAIN,prod-yabuli.qianwen.com,REJECT,extended-matching
+
+[Script]
+LocalRelay = type=http-request, pattern=^https:\/\/prod-yabuli\.qianwen\.com(?::443)?\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$, requires-body=true, max-size=65536, timeout=30, engine=jsc, script-path=LocalRelay.js, argument=Provider="{{{Provider}}}"&Key="{{{Key}}}"
+
+[MITM]
+hostname = prod-yabuli.qianwen.com
+client-source-address = 127.0.0.1, ::1
+skip-server-cert-verify = false

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>LocalRelay 0.1.0-alpha · iPhone 安装、验收与恢复</title>
+<style>
+:root{--ink:#122f39;--blue:#075c63;--line:#d1dedc;--dim:#46636b;--mint:#e1f4ed;--tan:#fff3dd}
+*{box-sizing:border-box}html{scroll-padding:1rem}body{margin:0;background:#f4f7f6;color:var(--ink);font:16px/1.78 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(915px,94%);margin:32px auto 70px}header,section,nav,footer{border-radius:16px;background:white;padding:clamp(18px,4.2vw,42px);margin:15px 0;border:1px solid var(--line)}
+header{background:#103841;color:#fff;border:0}header p{color:#c6e5e1;font-size:1.03rem;max-width:42em}h1,h2,h3{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(1.75rem,5vw,2.7rem);margin:15px 0 10px}h2{margin:0 0 17px;font-size:1.45rem}h3{margin:26px 0 10px;font-size:1.1rem;color:var(--blue)}
+h2 small{color:var(--blue);font:600 15px ui-monospace,monospace;display:inline-block;margin-right:14px}p,ol,ul{margin:10px 0}ol,ul{padding-left:1.45em}li{margin:.52em 0}li::marker{font-weight:700;color:var(--blue)}
+a{color:#00676b;text-decoration-thickness:1px;text-underline-offset:3px}strong{font-weight:680}.label{letter-spacing:.12em;text-transform:uppercase;font:600 13px/1.65 ui-monospace,monospace;color:#8de4ce}.tags{margin:22px 0 0;display:flex;gap:7px;flex-wrap:wrap}.tags span{font-size:.83rem;color:#ddfff6;border:1px solid #518181;border-radius:20px;padding:3px 12px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:17px 24px}nav a{text-decoration:none;font-size:.92rem;font-weight:600}nav a:hover{text-decoration:underline}
+.note,.stop,.demo{border-radius:8px;padding:14px 18px;margin:16px 0;break-inside:avoid}.note{background:var(--mint);border-left:4px solid #22826d}.stop{background:var(--tan);border-left:4px solid #bd6609;color:#653303}.demo{border:1px dashed #82a9a9;background:#f5fafa}.demo b{display:block;color:#15695e}.muted,footer{color:var(--dim);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:12px 0 16px}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:#edf5f3;color:#21525b}td:first-child{width:25%;font-weight:600}
+code,pre{font: .91em/1.65 "SFMono-Regular",Consolas,monospace;overflow-wrap:anywhere;word-break:break-word}code{background:#edf2f2;color:#173b46;padding:2px 4px;border-radius:4px}pre{padding:14px;color:#edffff;background:#173640;border-radius:9px;white-space:pre-wrap;word-break:break-all}p:last-child{margin-bottom:0}
+label{display:block;margin:7px 0}input[type=checkbox]{width:1.05em;height:1.05em;accent-color:#087565;vertical-align:middle;margin:0 9px 2px 0}label:has(input:checked){color:#26745a}
+@media(max-width:600px){body{font-size:15px}main{margin-top:12px}nav{grid-template-columns:repeat(2,1fr);padding:16px 19px}section,header{margin:10px 0;border-radius:12px}td,th{padding:7px 5px}td:first-child{width:29%}h2 small{margin-right:8px}h2{font-size:1.26rem}pre{font-size:.83em}}
+@media print{@page{margin:15mm}body{background:white;font-size:10.5pt;color:#111}main{margin:0;width:100%}header,section,footer{border:0;background:white;color:#111;margin:0 0 16pt;padding:0}header p,.label,.tags span,pre,code{color:#173640;background:white}nav,.tags,.up{display:none}h2,h3{break-after:avoid}pre,li,tr,label{break-inside:avoid}a{color:#004743}h2{border-bottom:1px solid #9bb;padding-bottom:7px}}
+</style></head><body><main id="top">
+<header><div class="label">LocalRelay　/　v0.1.0-alpha　·　2026.12.18</div>
+<h1>iPhone 安装、验收与恢复</h1>
+<p>本版真机验证待完成。先检查拦截，再启用模型。整个自检阶段无需 API 密钥。看到测试句的正常答案，反而说明没有得到预期的本地自检结果。</p>
+<div class="tags"><span>iPhone · iOS 27.3</span><span>Surge iOS 6.1+</span><span>GPT 或 Gemini</span><span>非官方预发布版</span></div></header>
+<nav><a href="#scope">01　使用条件</a><a href="#install">02　复制文件</a><a href="#block">03　验证阻断</a><a href="#local">04　空密钥自检</a><a href="#keys">05　配置与限额</a><a href="#use">06　使用和切换</a><a href="#fix">07　排查故障</a><a href="#remove">08　停用与卸载</a></nav>
+<section id="scope"><h2><small>01</small>先判断是否适合这台手机</h2>
+<p>这个版本只处理已送往千问扩展的单轮文字问答，以及写作工具中的首次「创作／撰写」。你的语音仍由系统处理。脚本将通过检查的整段文字发给你选定的一家服务商，再把结果放回原界面。不会获得新一代 Siri AI 的跨应用权限。</p>
+<div class="stop"><strong>如果你人在中国大陆，请跳过在线模型测试。</strong>核查时中国大陆未列入 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories">OpenAI 支持地区</a> 或 <a href="https://aistudio.google.com/docs/available-regions">Gemini API 支持地区</a>。<a href="https://aistudio.google.com/docs/terms">Gemini API 条款</a>要求年满 18 岁，且限定专业或商业开发用途，个人日常消费用途不在其内。国行硬件和你所在的地区是两件事。若没有符合条件的使用场景，建议只运行下面的电脑测试，无需为此购买 Surge 或信任证书。</div>
+<h3>在 Windows 上先复核安装包</h3>
+<ol><li>右键 ZIP，选择「全部解压」。进入含 <code>Surge</code> 和 <code>tests</code> 两个文件夹的那一级。手机只需 Surge 文件夹内的两个文件。<strong>没有</strong>随包证书、密钥、订阅链接或安装程序。</li>
+<li>在该文件夹空白处右键，选择「在终端中打开」。用 PowerShell 运行以下两行，对照下方完整 SHA-256。若不符，停止安装。校验值可核对版本，无法独立证明包的来源。</li></ol>
+<pre>Get-FileHash -Algorithm SHA256 -LiteralPath .\Surge\LocalRelay.js
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Surge\LocalRelay.sgmodule</pre>
+<p class="muted">LocalRelay.js<br><code>5c6910335738593dd8328a55ed9d412bb3df15fe39846f3056b3cafbe2fbae7d</code></p>
+<p class="muted">LocalRelay.sgmodule<br><code>0a06eef07cb3fc59e1ae333d153a22d7ba51a603db9b3eeebe0a23434a3e87ed</code></p>
+<p>如果已安装 Node.js 22 或更新版，可以在上述目录复跑全部离线检查。无需 npm、联网或密钥。只对可信的原始包运行测试。</p>
+<pre>node .\tests\repository.cjs
+node .\tests\verify.cjs</pre>
+<p>预期看到 <code>Repository checks passed</code>、模板测试 60/60、主测试 180/180、独立检查 67/67 和 <code>Offline checks passed</code>。这三组检查有重叠，只证明本地代码在模拟输入下的行为。尚未在你的手机、证书、账户和实际服务上验收。</p>
+<h3>开始上机前逐项确认</h3>
+<label><input type="checkbox">个人 iPhone 支持 Apple 智能，运行 iOS 27.3 或 27.3.x。设备语言和 Siri 语言一致，采用简体中文或英语。暂不适配 iPad、Mac、27.4 或更新协议。</label>
+<label><input type="checkbox">已有 Surge iOS 6.1 或更新版，具有本地模块、脚本和 MITM 功能。这里的 6.1 是定制版主动设置的最低版本。</label>
+<label><input type="checkbox">能接受为 Surge 开启系统级根证书信任，以及手机上保存可回显的受限密钥。如果必须保证内容不离机、不能安装根证书或使用受管理设备，请停止。</label>
+<label><input type="checkbox">只用无隐私的测试文字。不开启其他人提供的代理订阅、解密模块、远程控制、共享代理或抓包。</label>
+<p class="muted">本页无脚本、无密钥输入框，勾选仅供阅读时核对。链接需主动点击才会访问外部网站。参考 <a href="https://support.apple.com/zh-cn/127035">Apple 智能在中国的设备要求</a> 和 <a href="https://nssurge.com/surge-ios-6/release-notes/">Surge iOS 发行说明</a>。</p></section>
+<section id="install"><h2><small>02</small>在专用本地配置中安装两个文件</h2>
+<ol>
+<li><strong>准备系统入口。</strong>进入「设置 → Apple 智能与 Siri」，等待设备端模型下载完成。在「扩展 → 千问」完成官方设置。按苹果提示，用千问账户或通过 Apple 登录。保留每次发送前的确认。登录仍会联系官方服务，脚本不接管登录。</li>
+<li><strong>隔离原配置。</strong>记下目前配置名和出站模式。先停掉其他可能冲突的脚本和改写。新建一个自己控制的本地配置，在配置列表里给它起个易识别的名称，例如 <code>LocalRelay-Test</code>。不要覆盖原配置。选择 <strong>规则模式（Rule-Based）</strong>。不要使用全局或直连模式。若原配置承担学校或单位的必需网络保护，请不要切换。</li>
+<li><strong>关掉额外记录。</strong>在 Surge 中结束所有 HTTP Capture 会话，关闭调试日志、代理共享及外部控制。确认配置和模块参数不向 iCloud Drive、Dropbox 或共享目录同步。用不带第三方脚本、Rewrite、Map Local 和远程订阅的独立配置。此时先保持 MITM 总开关关闭。</li>
+<li><strong>传输原文件。</strong>可在手机上直接下载本包并保存到「文件 → 我的 iPhone」，轻点 ZIP 解压。也可用 USB 线连接 Windows，打开「Apple 设备 → 你的 iPhone → 文件」。如果列表中有 Surge，可按<a href="https://support.apple.com/zh-cn/120402">苹果文件共享说明</a>把两个未填密钥的文件拖入，再核对是否确实进入配置目录。如果该版本未列出 Surge，请改用手机端下载或自己信任的文件传输方式。无需上传到 GitHub 或第三方脚本托管站。</li>
+<li><strong>定位当前配置目录。</strong>在 Surge 的配置管理中确认当前配置文件所在位置。用「文件」App 或该版本提供的本地文件管理入口，把下面两个文件直接放到当前配置文件同一层。不要把整个 <code>Surge</code> 子文件夹再放进去。iOS 和 Surge 不同版本的中文菜单可能不同，下面表示相对位置，不假设固定绝对路径。</li>
+</ol>
+<pre>当前配置目录/
+├── LocalRelay-Test.conf         你自己的专用配置，文件名可能不同
+├── LocalRelay.sgmodule     模块与规则
+└── LocalRelay.js           唯一执行的本地源码</pre>
+<p>如果无法访问该目录，或者只能放在不可信的同步目录，请先停止。不能用旧项目的远程链接补齐缺失脚本，也不要将密钥直接写进文件。</p>
+<ol start="6"><li>在 Surge 重新加载配置，进入「模块 / Modules」，找到 <b>LocalRelay</b>。打开模块参数，确认 <code>Provider</code> 是小写 <code>check</code>，<code>Key</code> 完全留空。如果装过旧版，请先停用旧模块，清空其密钥再切换。仅启用这一模块，保存并应用。如果找不到参数编辑入口，不要先填密钥，见<a href="#fix">故障表</a>。</li>
+<li>启动 Surge，按 iOS 提示允许该应用建立本地 VPN。确认当前配置和规则模式均正确。其他 VPN 可能与其冲突。启用后，同一配置里发往目标主机的其他请求也可能失败。</li></ol>
+<p class="muted">参考 <a href="https://support.apple.com/zh-cn/guide/iphone/iph00fd3c8c2/ios">苹果千问设置</a>、<a href="https://manual.nssurge.com/profile/module.html">本地模块与参数</a>、<a href="https://manual.nssurge.com/scripting/overview.html">脚本相对路径</a>、<a href="https://manual.nssurge.com/tools/http-capture.html">HTTP Capture</a> 和 <a href="https://nssurge.com/legal/privacy/">Surge 隐私说明</a>。</p></section>
+<section id="block"><h2><small>03</small>暂时关闭解密，先看保护规则是否工作</h2>
+<p>此时模块开启，Surge 正在运行并处于规则模式，<b>MITM 仍关闭，密钥仍为空</b>。这一项专门验证脚本没有运行时，目标主机是否会被拒绝。</p>
+<div class="demo"><b>使用无隐私的测试句</b>「问千问，请列出三种树」。<br>确认 Siri 确实选择了千问扩展（A1）。</div>
+<ol><li>预期扩展暂时不可用。只看 Surge 的最近请求列表及命中策略，不开 HTTP 捕获。找域名 <code>prod-yabuli.qianwen.com</code> 和 <code>REJECT</code>，核对时间与刚才的请求相符。</li>
+<li>如果仅看见 Siri 自行回答、看不到目标主机、找不到拒绝策略或收到正常的千问回答，都不能判定保护生效。检查是否启用了错误配置、其他模块，或选择了 Direct / Global。未确认前不要填入任何密钥。</li></ol>
+<p>这里用的是普通域名拒绝规则，附带 <code>extended-matching</code>。在正常 HTTP 处理顺序下，请求脚本有机会先返回本地结果，其他命中该主机的请求才交给拒绝规则。不要添加 <code>pre-matching</code>，否则可能还没运行脚本就中断连接。</p>
+<div class="stop">保护只随该模块和规则模式生效。关闭模块会连同拒绝规则一起撤销。如果 Surge 退出、蓝牙或其他设备独立调用、系统改用新域名，不能据此保证请求不会发给千问。</div>
+<p class="muted">参考 <a href="https://manual.nssurge.com/rules/overview.html">出站模式</a>、<a href="https://manual.nssurge.com/rules/domain.html">域名扩展匹配</a> 和 <a href="https://manual.nssurge.com/scripting/http-request.html">请求处理顺序</a>。规则行为依据官方手册，尚未实机验证。</p></section>
+<section id="local"><h2><small>04</small>只信任自己生成的证书，再做本地自检</h2>
+<div class="stop"><strong>证书信任属于系统级操作。</strong>只有愿意接受该风险才继续。域名限制来自当前配置，不会限制根证书自身的签发能力。安装包绝不会要求你下载第三方根证书或提供 Apple 账户密码。</div>
+<ol><li>在 Surge 当前专用配置的 MITM / HTTPS 解密设置里，找到证书或 CA 管理。在本机新建专用 CA，记下名称、时间和能看到的证书信息。不要导入别人发来的 <code>.p12</code>、根证书或包含证书的配置。</li>
+<li>从 Surge 发起安装这一张证书。若 iOS 提示下载描述文件，按系统提示进入「设置 → 已下载描述文件」或「通用 → VPN 与设备管理」。确认名称和内容只对应刚生成的证书，再完成安装。若出现设备管理、无关代理等额外负载，取消安装。</li>
+<li>进入「设置 → 通用 → 关于本机 → 证书信任设置」，仅为刚才核对过的根证书开启完全信任。之后禁止导出携带 CA 私钥的配置。</li>
+<li>回到 Surge，启用专用配置的 MITM，确认 HTTP Capture 仍然关闭。应用配置后，核对有效的解密主机和来源。其他模块若把清单扩大，停止测试。</li></ol>
+<table><thead><tr><th>检查项</th><th>正确状态</th></tr></thead><tbody>
+<tr><td>解密主机</td><td>仅 <code>prod-yabuli.qianwen.com</code>。不能出现星号、账号域、图片域、OpenAI 或 Google API 域名。</td></tr>
+<tr><td>客户端来源</td><td><code>127.0.0.1, ::1</code>，只用于本机。不要扩大到整个局域网。</td></tr>
+<tr><td>服务器证书校验</td><td><code>skip-server-cert-verify = false</code>。出现 TLS 错误不要关闭校验。</td></tr>
+<tr><td>参数与脚本</td><td><code>Provider = check</code>，Key 留空。脚本路径只有 <code>LocalRelay.js</code>。</td></tr>
+</tbody></table>
+<h3>按顺序验证 Siri、追问、撰写和空密钥</h3>
+<div class="demo"><b>A3　Siri</b>新开一次对话，说「问千问，请列出三种树」。<br><strong>预期原文</strong>　LocalRelay 自检通过，未调用模型。</div>
+<div class="demo"><b>A4　追问</b>在刚完成的 Siri 结果上追问一次「再列一种」。若系统发送带会话号的追问，请求应中断，不应获得模型回答。若系统重新发起独立首问，可能再次显示自检提示。这种情况下无法据此确认追问拦截。</div>
+<div class="demo"><b>A5　创作</b>在备忘录里新建空白测试笔记，调出写作工具，选「创作」或「撰写」，输入「写一句早安」。<br><strong>预期</strong>　得到同一句自检提示。测试后删掉临时笔记。请勿在重要文稿中试。</div>
+<div class="demo"><b>A6　空密钥</b>仅在 A3 通过后，在模块参数中把 <code>Provider</code> 设为 <code>openai</code>，<code>Key</code> 仍留空。保存并应用，新开会话再说 A1 测试句。预期 Siri 显示 <code>E01</code>，不调用模型。立即恢复空密钥 <code>check</code> 并应用。</div>
+<div class="note"><strong>放行条件</strong>　只在确认规则阻断（A1）、证书范围和来源（A2）、Siri 自检（A3）、空密钥拒绝（A6）通过后考虑在线测试。测试撰写还需 A5 通过。自检模式下本脚本没有模型网络调用，Siri 本身、语音处理、千问登录和其他系统通信仍可能联网。若自检显示了真实答案或你无法确认走向，请保持 Key 为空，先关系统千问扩展，再按第 08 节停用。</div>
+<p class="muted">参考 <a href="https://manual.nssurge.com/http/mitm.html">Surge 证书、域名和来源范围</a> 及 <a href="https://support.apple.com/zh-cn/102390">Apple 根证书信任设置</a>。上述菜单名称为操作指引，不是本机截图。</p></section>
+<section id="keys"><h2><small>05</small>配置一个可撤销的专用密钥</h2>
+<p>只在服务允许的地区、用途和账户内操作。先验证开发者余额，再决定是否接入。会员聊天次数不能直接填入。<strong>不要把密钥发送到聊天窗口、仓库、配置文件或这份教程中。</strong></p>
+<h3>选项 A　OpenAI</h3>
+<ol><li>登录自己的 <a href="https://platform.openai.com/settings/organization/billing/credit-grants">OpenAI Credit grants</a>，切换到已领取赠金的组织。检查可用额度、到期日、自动充值和其他付费余额。赠金用尽后可能继续扣付费余额。</li>
+<li>在 API 平台创建独立项目。打开项目的 Limits，设较低月限额，可从 1–5 美元试起。启用 <b>Enforce a hard limit</b>，仅收到告警无法拦截计费。若支持密钥级限制，也给专用密钥设上限，不改其他项目。</li>
+<li>在该项目的 <a href="https://platform.openai.com/api-keys">API keys</a> 生成个人项目密钥。若可设 Restricted，只开放创建 Responses 所需的写入和所选模型，将不必要权限关闭。脚本只接收 <code>sk-proj-</code> 形式，模型固定为 <code>gpt-6-luna</code>。不要使用管理员、服务账户、主项目密钥、浏览器 Cookie 或 Codex 凭据。</li></ol>
+<h3>选项 B　Gemini</h3>
+<ol><li>在 <a href="https://me.developers.google.com/benefits">Google 开发者权益</a> 核对已领取的 Cloud 赠金和结算账户。独立项目必须关联对应的结算账户才能使用适用赠金。部分预付账户需保持正余额，<a href="https://developers.google.com/profile/help/faq">先核对规则</a>，无需为了自检充值。</li>
+<li>在 <a href="https://aistudio.google.com/api-keys">Google AI Studio</a> 选择独立项目生成专用密钥。确认密钥仅能访问 Gemini API。若是传统密钥，请按官方说明设置 API 限制。脚本接受常见的 <code>AIza…</code> 和 <code>AQ.…</code> 形式，模型固定为 <code>gemini-3.5-flash-lite</code>。</li>
+<li>到 AI Studio 的费用或结算页检查独立项目的 <b>Project spend cap</b>。在账户允许的范围内设低限额，并检查用量。预算告警与执行上限不同。若无法限制风险，保持自检。</li></ol>
+<div class="stop">两家的费用控制都可能有延迟。脚本限制单次请求长度，但不统计每月总额，也不会阻止系统多次发起请求。建议只激活一把密钥。没有真实密钥能安全地分享给排障人员。</div>
+<h3>填写模块参数</h3>
+<p>回到 Surge → 模块 → LocalRelay → 参数。在本机输入以下其中一行对应的值。字段填值时不加引号、不加空格、不加 <code>Bearer</code>。不要把整行设置粘到一个字段里。</p>
+<table><thead><tr><th>用途</th><th>Provider</th><th>Key</th></tr></thead><tbody>
+<tr><td>本地自检</td><td><code>check</code></td><td>留空</td></tr>
+<tr><td>OpenAI</td><td><code>openai</code></td><td>只填本次专用的 OpenAI 项目密钥</td></tr>
+<tr><td>Google</td><td><code>gemini</code></td><td>只填本次专用的 Gemini 密钥</td></tr></tbody></table>
+<p>同时保存两个参数并重新应用配置。若通过剪贴板输入，注意跨设备剪贴板和第三方输入法，操作完成后清除剪贴板。<b>Surge 会保留参数，重新编辑时可能明文回显。</b>哪怕脚本不主动存储密钥，手机端仍有这个风险。不要截屏、导出或共享当前配置和诊断文件。</p>
+<p class="muted">参考 <a href="https://developers.openai.com/api/docs/guides/spend-limits">OpenAI 限额</a>、<a href="https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety">密钥安全</a>、<a href="https://aistudio.google.com/docs/billing#project-spend-caps">Google 项目上限</a> 和 <a href="https://aistudio.google.com/docs/api-key">Gemini 密钥安全</a>。两家都推荐生产应用在受控后端保存密钥。此版本按纯手机个人实验的要求实现。</p></section>
+<section id="use"><h2><small>06</small>日常使用与切换模型</h2>
+<h3>先做一次最小在线验收</h3>
+<ol><li>确认已满足第 04 节放行条件。仅使用符合条件的专用受限密钥，在服务商控制台记下该独立项目当前的用量。</li>
+<li>新开 Siri 会话。测 OpenAI 时说「问千问，请只回复蓝色松树」，测 Gemini 时说「问千问，请只回复金色风筝」。系统可能仍显示千问名称。只确认这一条无敏感信息的请求。脚本会去掉常见的语音唤起词，再把正文交给当前选择的模型。</li>
+<li>检查是否出现预期答案，并到 <a href="https://platform.openai.com/usage">OpenAI Usage</a> 或 <a href="https://aistudio.google.com/">Google AI Studio</a> 核对对应项目有新增调用。统计可能延迟。若对不上，停止测试并恢复 <code>check</code>，不要连续重试。模型自称、原生图标和回答风格都不能单独证明使用了哪家服务。</li>
+<li>在新的空白备忘录里，选择「写作工具 → 创作／撰写」，测 OpenAI 时输入「写一句含有蓝色松树的问候」，测 Gemini 时输入「写一句含有金色风筝的问候」。只测试首次生成。不要依赖工具栏里后续的修改建议、改写、摘要或校对功能。</li></ol>
+<h3>每次换模型都先清空上一把密钥</h3>
+<p>停止提问 → 将 Provider 改回 <code>check</code> 并清空 Key → 保存并重新应用 → 复查自检句 → 选择另一家并填入它的专用密钥 → 再做一次最小验收。移除参数不会撤销服务商密钥，不再使用时到控制台撤销。</p>
+<table><thead><tr><th>边界</th><th>实际行为</th></tr></thead><tbody>
+<tr><td>单轮输入</td><td>每次只接受一条用户纯文本，最多 4,000 个 UTF-16 码元，部分表情占两个。请求体上限 64 KiB。长内容请自行摘取可公开的一小段。</td></tr>
+<tr><td>回答</td><td>输出预算 1,024 tokens，可能包含推理消耗。回答完整返回后才显示。模型请求超时设为 20 秒，脚本另有 24 秒计时保护，系统可能更早中断。</td></tr>
+<tr><td>不支持</td><td>照片、视觉智能、文件、绘图、联网搜索、调用外部工具、连续追问和自定义 API 地址。已识别的多轮或附件请求会被拒绝。普通文字里提到「画图」仍可能得到文字回答。</td></tr>
+<tr><td>隐私</td><td>脚本不写聊天记录、不保留照片、不记录错误正文、不转发入站身份头。不代表系统、Surge 或供应商零留存。<code>store:false</code> 不能关闭所有风控日志。纯文本仍可能包含隐私，脚本只能识别部分明显凭据。</td></tr>
+<tr><td>故障</td><td>单次脚本最多主动提交一次模型请求，失败不自动换服务商或重试。不能保证操作系统不会重新发起另一条请求。请勿点击「继续对话」，该入口使用不可访问的占位网址。</td></tr>
+</tbody></table>
+<p>在中国大陆可以使用「设置 → 隐私与安全性 → Apple 智能报告」辅助核对系统记录。该报告不能证明模型服务商实际收到了请求或完全没有回传。报告可能含个人内容，请勿公开。</p>
+<p class="muted"><a href="https://support.apple.com/zh-cn/guide/iphone/iphe3f499e0e/ios">Apple 智能报告</a> · <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI 数据控制</a> · <a href="https://aistudio.google.com/docs/usage-policies">Google 数据处理</a></p></section>
+<section id="fix"><h2><small>07</small>故障对照表</h2>
+<p>以下错误码主要显示在 Siri 问答中。为了防止错误提示误写进文稿，撰写遇到错误会中断。输入检查没通过也会直接中断。请先用空密钥进行排查。</p>
+<table><thead><tr><th>现象</th><th>下一步</th></tr></thead><tbody>
+<tr><td>模块未出现</td><td>检查是否为 Surge iOS 6.1+，文件确实是 <code>.sgmodule</code> 而非 .txt，两个文件与当前配置在同一目录，不是下载目录或多套一层文件夹。重新加载配置。</td></tr>
+<tr><td>没有参数页</td><td>确认选中的是本地模块而非单独的脚本。尝试在模块详情或编辑入口中查找参数。不要前往「千问 → 反馈与申诉」，本版本已删除原项目的网页面板。无法编辑就停在自检。</td></tr>
+<tr><td>看到真实千问回答</td><td>尤其在 check 时，立即停止。确认是否真的调用了扩展、规则模式与目标域是否一致。若保护不可验证，关闭千问、撤销临时密钥并按卸载步骤恢复。</td></tr>
+<tr><td>千问不可用或无结果</td><td>没有开解密时属于预期之一。开解密后检查证书名称与信任、脚本路径、手机版本和语言。新开一个纯文字会话。协议、主机、证书校验或字段变化都可能导致拒绝。不要扩大域名名单或删除拒绝规则。</td></tr>
+<tr><td>E01</td><td>参数或运行环境不匹配。检查 Provider 小写拼写、Key 是否属于当前服务商、有没有引号空格。check 模式必须清空密钥。新密钥格式不被识别时请停止，不要删校验。</td></tr>
+<tr><td>E02</td><td>无法连接或超时。检查网络、官方服务状态与地区资格。超时可能已产生费用，先查用量。</td></tr>
+<tr><td>E03</td><td>服务返回 401 或 403。核对项目、密钥有效期、模型及接口权限、结算状态和受支持地区。不要改用不明中转。</td></tr>
+<tr><td>E04</td><td>429 限流或额度不足。检查用量、赠金、限额和模型速率。保留原有限额，先停止调用。</td></tr>
+<tr><td>E05</td><td>其他非 200 状态。检查模型是否仍可用，或服务是否故障。重定向会被拒绝。</td></tr>
+<tr><td>E06</td><td>返回被截断、含不支持的内容、疑似密钥或格式变化。可改用较短的非敏感样例。不要开启调试日志分享原文。</td></tr>
+</tbody></table>
+<div class="note"><strong>升级后重新自检。</strong>先关扩展或停止提问，回到 check 并清空 Key。iOS、Surge、模型或配置改变后，重做第 03 和 04 节。如需排查，只记录 iOS 版本、Surge 版本、所选 Provider、错误码和自检是否成功。</div></section>
+<section id="remove"><h2><small>08</small>停用、应急与完整卸载</h2>
+<div class="stop"><strong>如果怀疑密钥泄露、请求异常或额度突增</strong>，立即停止输入，关闭千问扩展，并在对应服务商的控制台撤销专用密钥，检查用量、支付方式和自动充值。仅删除本地文件不能使已泄露密钥失效。</div>
+<ol><li>先到「设置 → Apple 智能与 Siri → 扩展 → 千问」关闭「使用千问」。临时暂停也按这个顺序操作，防止模块停用后立刻恢复原生转发。</li>
+<li>将模块参数恢复为 <code>check</code>，Key 清空，保存应用。到服务商处撤销不用的专用密钥。检查是否有抓包、导出、云端副本或剪贴板残留，妥善清理本人测试记录。</li>
+<li>在 Surge 停用 LocalRelay 和本次专用配置的 MITM，停止这次测试连接。关闭本次专用证书在「证书信任设置」中的完全信任。</li>
+<li>在「设置 → 通用 → VPN 与设备管理」核对名称，只移除本次新建的证书描述文件。不要删除学校、单位或其他应用的证书及 VPN。若使用了其他配置共用的证书，先查清其用途再处理。</li>
+<li>在 Surge 移除本次专用 CA 和不再需要的专用配置。只删除此次复制的 <code>LocalRelay.js</code> 和 <code>LocalRelay.sgmodule</code>。恢复之前的配置及出站模式，检查本次证书不再受信任。</li>
+<li>若希望恢复原生千问，再到系统设置打开该扩展并保留每次确认。若希望完全停用，继续关闭即可。</li></ol>
+<p class="muted"><a href="https://support.apple.com/zh-cn/guide/iphone/iph6c493b19/27/ios/27">Apple 安装或移除描述文件</a> · <a href="#top">返回目录 ↑</a></p></section>
+<footer><strong>版本与来源</strong>　LocalRelay 0.1.0-alpha 基于 <a href="https://github.com/SirilLM/siri-llm/tree/0fd6af2cae7eabab5ed1506601be446c8afde7b0">SirilLM/siri-llm 0fd6af2</a> 的个人定制版本，沿用 MIT 许可。无自动更新。安全审阅记录见 <code>docs/REVIEW.md</code>，真机测试表见 <code>docs/DEVICE-TEST.zh-CN.md</code>。此文件可离线阅读，适合在电脑上打开并对照手机操作。</footer>
+</main></body></html>

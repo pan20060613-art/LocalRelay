@@ -1,0 +1,43 @@
+name: "功能问题 / Bug report"
+description: "仅报告非安全问题。Non-security issues only."
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **公开内容。** 有意外转发、密钥泄露或拦截失效时，请按 SECURITY.md 私下报告。
+        This form is public. For a suspected security problem, follow SECURITY.md.
+        No screenshots, logs, profiles, device IDs, credentials, prompts or responses.
+  - type: input
+    id: versions
+    attributes:
+      label: "版本 / Versions"
+      description: "只填 LocalRelay、iOS 和 Surge 版本。Versions only."
+      placeholder: "0.1.0-alpha / iOS 27.3 / Surge 6.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: "模式 / Mode"
+      options:
+        - "Offline simulation"
+        - "check"
+        - "openai"
+        - "gemini"
+    validations:
+      required: true
+  - type: textarea
+    id: symptom
+    attributes:
+      label: "预期与现象 / Expected and observed behavior"
+      description: "只写验收编号、错误码和简短现象。Use test IDs, error codes and a brief description."
+    validations:
+      required: true
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: "隐私 / Privacy"
+      options:
+        - label: "已移除敏感信息，未附配置、截图或日志。No sensitive data, profiles, screenshots or logs."
+          required: true
